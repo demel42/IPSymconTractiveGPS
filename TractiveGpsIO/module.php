@@ -230,7 +230,7 @@ class TractiveGpsIO extends IPSModule
             'items'     => $items,
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
+        $formActions[] = $this->GetInformationFormAction(true);
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -343,7 +343,7 @@ class TractiveGpsIO extends IPSModule
             $statuscode = $this->do_HttpRequest($url, $header, $postdata, 'POST', $data);
             if ($statuscode == 0) {
                 $params = json_decode($data, true);
-                $this->SendDebug(__FUNCTION__, 'params=' . print_r($params, true), 0);
+                $this->SendDebug(__FUNCTION__, 'params=' . $this->MaskSecrets($params), 0);
                 if ($params['access_token'] == '') {
                     $statuscode = self::$IS_INVALIDDATA;
                     $err = "no 'access_token' in response";
@@ -363,7 +363,7 @@ class TractiveGpsIO extends IPSModule
             $client_id = $params['client_id'];
             $expires_at = $params['expires_at'];
             $expiration = $expires_at - 60;
-            $this->SendDebug(__FUNCTION__, 'new access_token=' . $access_token . ', valid until ' . date('d.m.y H:i:s', $expiration), 0);
+            $this->SendDebug(__FUNCTION__, 'new ' . $this->MaskSecrets('access_token=' . $access_token, [$access_token]) . ', valid until ' . date('d.m.y H:i:s', $expiration), 0);
             $jtoken = [
                 'user_id'      => $user_id,
                 'client_id'    => $client_id,
@@ -386,9 +386,9 @@ class TractiveGpsIO extends IPSModule
         $curl_exec_delay = $this->ReadPropertyFloat('curl_exec_delay');
 
         $this->SendDebug(__FUNCTION__, 'http-' . $mode . ': url=' . $url, 0);
-        $this->SendDebug(__FUNCTION__, '    header=' . print_r($header, true), 0);
+        $this->SendDebug(__FUNCTION__, '    header=' . $this->MaskSecrets($header), 0);
         if ($postdata != false) {
-            $this->SendDebug(__FUNCTION__, '    postdata=' . print_r($postdata, true), 0);
+            $this->SendDebug(__FUNCTION__, '    postdata=' . $this->MaskSecrets($postdata, [$this->ReadPropertyString('password')]), 0);
         }
 
         $time_start = microtime(true);
@@ -434,7 +434,7 @@ class TractiveGpsIO extends IPSModule
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's, attempts=' . $attempt, 0);
-        $this->SendDebug(__FUNCTION__, ' => cdata=' . $cdata, 0);
+        $this->SendDebug(__FUNCTION__, ' => cdata=' . $this->MaskSecrets($cdata), 0);
 
         $statuscode = 0;
         $err = '';
@@ -721,7 +721,7 @@ class TractiveGpsIO extends IPSModule
         }
 
         $access_token = $this->GetAccessToken();
-        $this->SendDebug(__FUNCTION__, 'clear access_token=' . $access_token, 0);
+        $this->SendDebug(__FUNCTION__, 'clear token=' . $this->MaskSecrets($access_token), 0);
         $this->SetBuffer('AccessToken', '');
 
         IPS_SemaphoreLeave($this->SemaphoreID);

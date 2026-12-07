@@ -1,7 +1,7 @@
 {
 	"translations": {
 		"de": {
-			"__variableprofile。_": "TractiveGps.Switch",
+			"__variableprofile__": "TractiveGps.Switch",
 			"On": "Ein",
 			"Off": "Aus",
 

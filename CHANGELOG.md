@@ -1,5 +1,14 @@
 # Versions-Historie
 
+- 1.21 @ 07.12.2026 12:39
+  - Änderung: Passwort und Access-Token werden im Debug maskiert; im Panel „Information“ (TractiveGpsIO) lassen sie sich für eine begrenzte Zeit einblenden
+  - Fix: Schreibfehler in Dokumentation und Übersetzung
+  - interne Änderungen
+  - update submodule CommonStubs
+    - MaskSecrets(), optional unmaskierte Ausgabe im Panel „Information“
+    - GetOAuthState(), CheckOAuthState(), ClearOAuthState(), UnregisterOAuth()
+    - Fix UnregisterHook()
+
 - 1.20 @ 01.12.2026 08:47
   - Neu: optionale Übernahme der Track-Historie in das Archiv der Variable 'Position'
   - Fix: Timer bei deaktivierter Instanz nach dem Start von Symcon nicht starten

@@ -104,6 +104,7 @@ Achtung: die maximale Wartezeit in Sekunden berechnet sich wie folgt: ((*Timeout
 | Bezeichnung    | Beschreibung |
 | :------------- | :----------- |
 | Zugang prüfen  | Prüfung der Zugangsdaten |
+| Information    | u. a. _Geheimnisse im Debug anzeigen_: Passwort und Access-Token erscheinen im Debug normalerweise maskiert (`***`); hiermit für eine wählbare Dauer im Klartext |
 
 ### TractiveGpsConfig
 

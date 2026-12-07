@@ -9,7 +9,7 @@ trait TractiveGpsLocalLib
     public static $IS_HTTPERROR = IS_EBASE + 12;
     public static $IS_INVALIDDATA = IS_EBASE + 13;
     public static $IS_NODEVICE = IS_EBASE + 14;
-    public static $IS_DEVICEMISSІNG = IS_EBASE + 15;
+    public static $IS_DEVICEMISSING = IS_EBASE + 15;
 
     private function GetFormStatus()
     {
@@ -20,7 +20,7 @@ trait TractiveGpsLocalLib
         $formStatus[] = ['code' => self::$IS_HTTPERROR, 'icon' => 'error', 'caption' => 'Instance is inactive (http error)'];
         $formStatus[] = ['code' => self::$IS_INVALIDDATA, 'icon' => 'error', 'caption' => 'Instance is inactive (invalid data)'];
         $formStatus[] = ['code' => self::$IS_NODEVICE, 'icon' => 'error', 'caption' => 'Instance is inactive (no device)'];
-        $formStatus[] = ['code' => self::$IS_DEVICEMISSІNG, 'icon' => 'error', 'caption' => 'Instance is inactive (device missing)'];
+        $formStatus[] = ['code' => self::$IS_DEVICEMISSING, 'icon' => 'error', 'caption' => 'Instance is inactive (device missing)'];
 
         return $formStatus;
     }
