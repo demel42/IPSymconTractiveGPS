@@ -47,11 +47,11 @@ class TractiveGpsDevice extends IPSModule
 
         $this->RegisterPropertyInteger('update_interval', '5');
 
+        $this->RegisterPresentationProperty();
+
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
         $this->RegisterAttributeInteger('TrackHistoryLast', 0);
-
-        $this->InstallVarProfiles(false);
 
         $this->RegisterTimer('UpdateData', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateData", "");');
 
@@ -95,6 +95,11 @@ class TractiveGpsDevice extends IPSModule
     {
         parent::ApplyChanges();
 
+        // Variablenprofile nur ohne Darstellungen anlegen; vorhandene bleiben erhalten
+        if ($this->UsePresentation() == false) {
+            $this->InstallVarProfiles(false);
+        }
+
         $this->MaintainReferences();
 
         // configuration may have changed (tracker, track history on/off, period) => fetch the complete period again;
@@ -122,31 +127,31 @@ class TractiveGpsDevice extends IPSModule
         $save_position = $this->ReadPropertyBoolean('save_position');
 
         $vpos = 1;
-        $this->MaintainVariable('State', $this->Translate('State'), VARIABLETYPE_STRING, '', $vpos++, true);
+        $this->CommonMaintainVariable('State', $this->Translate('State'), VARIABLETYPE_STRING, '', $vpos++, true, false);
 
         $vpos = 10;
-        $this->MaintainVariable('LastContact', $this->Translate('Last transmission'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
-        $this->MaintainVariable('BatteryLevel', $this->Translate('Battery level'), VARIABLETYPE_INTEGER, 'TractiveGps.BatteryLevel', $vpos++, true);
-        $this->MaintainVariable('TemperatureState', $this->Translate('Temperature state'), VARIABLETYPE_STRING, '', $vpos++, true);
+        $this->CommonMaintainVariable('LastContact', $this->Translate('Last transmission'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true, false);
+        $this->CommonMaintainVariable('BatteryLevel', $this->Translate('Battery level'), VARIABLETYPE_INTEGER, 'TractiveGps.BatteryLevel', $vpos++, true, false);
+        $this->CommonMaintainVariable('TemperatureState', $this->Translate('Temperature state'), VARIABLETYPE_STRING, '', $vpos++, true, false);
 
         $vpos = 20;
-        $this->MaintainVariable('LastPositionMessage', $this->Translate('Last position message'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
-        $this->MaintainVariable('LastLongitude', $this->Translate('Longitude'), VARIABLETYPE_FLOAT, 'TractiveGps.Location', $vpos++, true);
-        $this->MaintainVariable('LastLatitude', $this->Translate('Latitude'), VARIABLETYPE_FLOAT, 'TractiveGps.Location', $vpos++, true);
-        $this->MaintainVariable('Altitude', $this->Translate('Altitude'), VARIABLETYPE_FLOAT, 'TractiveGps.Altitude', $vpos++, true);
-        $this->MaintainVariable('Speed', $this->Translate('Speed'), VARIABLETYPE_FLOAT, 'TractiveGps.Speed', $vpos++, true);
-        $this->MaintainVariable('Course', $this->Translate('Course'), VARIABLETYPE_FLOAT, 'TractiveGps.Course', $vpos++, true);
-        $this->MaintainVariable('SensorUsed', $this->Translate('Used sensor'), VARIABLETYPE_STRING, '', $vpos++, true);
-        $this->MaintainVariable('PositionUncertainty', $this->Translate('Position uncerntainty'), VARIABLETYPE_FLOAT, 'TractiveGps.Uncertainty', $vpos++, true);
+        $this->CommonMaintainVariable('LastPositionMessage', $this->Translate('Last position message'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true, false);
+        $this->CommonMaintainVariable('LastLongitude', $this->Translate('Longitude'), VARIABLETYPE_FLOAT, 'TractiveGps.Location', $vpos++, true, false);
+        $this->CommonMaintainVariable('LastLatitude', $this->Translate('Latitude'), VARIABLETYPE_FLOAT, 'TractiveGps.Location', $vpos++, true, false);
+        $this->CommonMaintainVariable('Altitude', $this->Translate('Altitude'), VARIABLETYPE_FLOAT, 'TractiveGps.Altitude', $vpos++, true, false);
+        $this->CommonMaintainVariable('Speed', $this->Translate('Speed'), VARIABLETYPE_FLOAT, 'TractiveGps.Speed', $vpos++, true, false);
+        $this->CommonMaintainVariable('Course', $this->Translate('Course'), VARIABLETYPE_FLOAT, 'TractiveGps.Course', $vpos++, true, false);
+        $this->CommonMaintainVariable('SensorUsed', $this->Translate('Used sensor'), VARIABLETYPE_STRING, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('PositionUncertainty', $this->Translate('Position uncerntainty'), VARIABLETYPE_FLOAT, 'TractiveGps.Uncertainty', $vpos++, true, false);
 
         $vpos = 30;
-        $this->MaintainVariable('BuzzerActive', $this->Translate('Buzzer'), VARIABLETYPE_BOOLEAN, 'TractiveGps.Switch', $vpos++, true);
+        $this->CommonMaintainVariable('BuzzerActive', $this->Translate('Buzzer'), VARIABLETYPE_BOOLEAN, 'TractiveGps.Switch', $vpos++, true, true);
         $this->MaintainAction('BuzzerActive', true);
         $vpos = 40;
-        $this->MaintainVariable('LightActive', $this->Translate('Light'), VARIABLETYPE_BOOLEAN, 'TractiveGps.Switch', $vpos++, true);
+        $this->CommonMaintainVariable('LightActive', $this->Translate('Light'), VARIABLETYPE_BOOLEAN, 'TractiveGps.Switch', $vpos++, true, true);
         $this->MaintainAction('LightActive', true);
         $vpos = 50;
-        $this->MaintainVariable('LiveTrackingActive', $this->Translate('Live tracking'), VARIABLETYPE_BOOLEAN, 'TractiveGps.Switch', $vpos++, true);
+        $this->CommonMaintainVariable('LiveTrackingActive', $this->Translate('Live tracking'), VARIABLETYPE_BOOLEAN, 'TractiveGps.Switch', $vpos++, true, true);
         $this->MaintainAction('LiveTrackingActive', true);
 
         $with_activity = $this->ReadPropertyBoolean('with_activity');
@@ -157,21 +162,21 @@ class TractiveGpsDevice extends IPSModule
         $with_scratch = $this->ReadPropertyBoolean('with_scratch');
 
         $vpos = 70;
-        $this->MaintainVariable('MinutesActive', $this->Translate('Activity'), VARIABLETYPE_INTEGER, 'TractiveGps.Minutes', $vpos++, $with_activity);
+        $this->CommonMaintainVariable('MinutesActive', $this->Translate('Activity'), VARIABLETYPE_INTEGER, 'TractiveGps.Minutes', $vpos++, $with_activity, false);
 
-        $this->MaintainVariable('MinutesDaySleep', $this->Translate('Daytime sleep'), VARIABLETYPE_INTEGER, 'TractiveGps.Minutes', $vpos++, true);
-        $this->MaintainVariable('MinutesNightSleep', $this->Translate('Nighttime sleep'), VARIABLETYPE_INTEGER, 'TractiveGps.Minutes', $vpos++, true);
-        $this->MaintainVariable('MinutesCalm', $this->Translate('Calm phase'), VARIABLETYPE_INTEGER, 'TractiveGps.Minutes', $vpos++, true);
+        $this->CommonMaintainVariable('MinutesDaySleep', $this->Translate('Daytime sleep'), VARIABLETYPE_INTEGER, 'TractiveGps.Minutes', $vpos++, true, false);
+        $this->CommonMaintainVariable('MinutesNightSleep', $this->Translate('Nighttime sleep'), VARIABLETYPE_INTEGER, 'TractiveGps.Minutes', $vpos++, true, false);
+        $this->CommonMaintainVariable('MinutesCalm', $this->Translate('Calm phase'), VARIABLETYPE_INTEGER, 'TractiveGps.Minutes', $vpos++, true, false);
 
         /*
-        $this->MaintainVariable('RestingHeartRate', $this->Translate('Rest heart rate'), VARIABLETYPE_STRING, '', $vpos++, true);
-        $this->MaintainVariable('RestingRespiratoryRate', $this->Translate('Rest respiratory rate'), VARIABLETYPE_STRING, '', $vpos++, true);
+        $this->CommonMaintainVariable('RestingHeartRate', $this->Translate('Rest heart rate'), VARIABLETYPE_STRING, '', $vpos++, true, false);
+        $this->CommonMaintainVariable('RestingRespiratoryRate', $this->Translate('Rest respiratory rate'), VARIABLETYPE_STRING, '', $vpos++, true, false);
          */
 
         $vpos = 90;
-        $this->MaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
-        $this->MaintainVariable('LastChange', $this->Translate('Last change'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true);
-        $this->MaintainVariable('Position', $this->Translate('Position'), VARIABLETYPE_STRING, '', $vpos++, $save_position);
+        $this->CommonMaintainVariable('LastUpdate', $this->Translate('Last update'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true, false);
+        $this->CommonMaintainVariable('LastChange', $this->Translate('Last change'), VARIABLETYPE_INTEGER, '~UnixTimestamp', $vpos++, true, false);
+        $this->CommonMaintainVariable('Position', $this->Translate('Position'), VARIABLETYPE_STRING, '', $vpos++, $save_position, false);
 
         $tracker_id = $this->ReadPropertyString('tracker_id');
         $model_number = $this->ReadPropertyString('model_number');
@@ -306,11 +311,9 @@ class TractiveGpsDevice extends IPSModule
             'caption' => 'Update interval',
         ];
 
-        $formElements[] = [
-            'type'    => 'CheckBox',
-            'name'    => 'log_no_parent',
-            'caption' => 'Generate message when the gateway is inactive',
-        ];
+        $formElements[] = $this->GetPresentationFormItem();
+
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements());
 
         return $formElements;
     }
@@ -322,7 +325,7 @@ class TractiveGpsDevice extends IPSModule
         if ($this->GetStatus() == self::$IS_UPDATEUNCOMPLETED) {
             $formActions[] = $this->GetCompleteUpdateFormAction();
 
-            $formActions[] = $this->GetInformationFormAction();
+            $formActions[] = $this->GetInformationFormItem();
             $formActions[] = $this->GetReferencesFormAction();
 
             return $formActions;
@@ -340,10 +343,10 @@ class TractiveGpsDevice extends IPSModule
             'expanded'  => false,
             'items'     => [
                 $this->GetInstallVarProfilesFormItem(),
+                $this->GetInformationFormItem(),
             ],
         ];
 
-        $formActions[] = $this->GetInformationFormAction();
         $formActions[] = $this->GetReferencesFormAction();
 
         return $formActions;
@@ -380,6 +383,8 @@ class TractiveGpsDevice extends IPSModule
             if ($log_no_parent) {
                 $this->LogMessage($this->Translate('Instance has no active gateway'), KL_WARNING);
             }
+            // nicht im Sekundentakt wiederholen (Erstabruf nach ApplyChanges), sondern im normalen Intervall
+            $this->SetUpdateInterval();
             return;
         }
 

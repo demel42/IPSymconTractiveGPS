@@ -1,6 +1,6 @@
 # IPSymconTractiveGps
 
-[![IPS-Version](https://img.shields.io/badge/Symcon_Version-6.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
+[![IPS-Version](https://img.shields.io/badge/Symcon_Version-8.0+-red.svg)](https://www.symcon.de/service/dokumentation/entwicklerbereich/sdk-tools/sdk-php/)
 ![Code](https://img.shields.io/badge/Code-PHP-blue.svg)
 [![License](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-green.svg)](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 
@@ -22,7 +22,7 @@ Integration der GPS-Tracker von ([Tractive](https://tractive.com/de)). Abruf der
 
 ## 2. Voraussetzungen
 
- - IP-Symcon ab Version 6.0
+ - Symcon ab Version 8.0
  - ein Tractive GPS-Ortungsgerät
  - den Benutzer-Account, der bei der Anmeldung der Geräte bei Tractive erzeugt wird (https://my.tractive.com)
 
@@ -95,6 +95,8 @@ ruft die Daten des Tractive-Ortungsgeräte ab. Wird automatisch zyklisch durch d
 | Timeout eines Abrufs           | integer | 15           | - Timeout eines HTTP-Aufrufs in Sekunden |
 | Anzahl der Versuche            | integer | 3            | - Anzahl der Versuche nach Kommunikationsfehler |
 | Verzögerung zwischen Versuchen | float   | 1            | - Verzögerung zwischen den Versuchen in Sekunden |
+|                                |         |              | |
+| API-Aufrufe sammeln            | boolean | true         | Statistik der API-Aufrufe (Panel _Protokollierung und Debug_) |
 
 _[1]_: als Kommunikationsfehler werden die Abrufe definiert, bei der es keine qualifizierte Reaktion der Gegenseite gibt (also einen HTTP-Code).<br>
 Achtung: die maximale Wartezeit in Sekunden berechnet sich wie folgt: ((*Timeout* + *Verzögerung*) * *Anzahl*) + 1 => solange ist der Thread der Instanz maximal blockiert!
@@ -104,7 +106,9 @@ Achtung: die maximale Wartezeit in Sekunden berechnet sich wie folgt: ((*Timeout
 | Bezeichnung    | Beschreibung |
 | :------------- | :----------- |
 | Zugang prüfen  | Prüfung der Zugangsdaten |
-| Information    | u. a. _Geheimnisse im Debug anzeigen_: Passwort und Access-Token erscheinen im Debug normalerweise maskiert (`***`); hiermit für eine wählbare Dauer im Klartext |
+| Experten-Bereich | Token löschen, Modul-Informationen, Ressourcenverbrauch |
+
+Im Panel _Protokollierung und Debug_ stehen die Schaltflächen zur API-Aufruf-Statistik (sofern aktiviert) sowie _Geheimnisse im Debug anzeigen_: Passwort und Access-Token erscheinen im Debug normalerweise maskiert (`***`); hiermit für eine wählbare Dauer im Klartext.
 
 ### TractiveGpsConfig
 
@@ -116,6 +120,12 @@ Achtung: die maximale Wartezeit in Sekunden berechnet sich wie folgt: ((*Timeout
 | Produkte                  | list    |              | Liste der verfügbaren Produkte |
 
 _[1]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bestandteil des Standard-Konfigurators
+
+#### Schaltflächen
+
+| Bezeichnung      | Beschreibung |
+| :--------------- | :----------- |
+| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
 
 ### TractiveGpsDevice
 
@@ -134,6 +144,14 @@ werden vom Konfigurator beim Anlegen der Instanz gesetzt.
 | ... Zeitraum             | integer | 60           | Zeitraum der zyklisch abgefragten Historie in Minuten |
 |                          |         |              | |
 | Aktualisiere Daten ...   | integer | 5            | Aktualisierungsintervall, Angabe in Minuten |
+|                          |         |              | |
+| Darstellungen statt Variablenprofilen verwenden | boolean | _[1]_ | ab Symcon 9.0 _[1]_ |
+| Meldung bei inaktivem Gateway | boolean | true | Meldung im Log, wenn die I/O-Instanz nicht aktiv ist (Panel _Protokollierung und Debug_) |
+
+_[1]_: Darstellungen statt Variablenprofilen<br>
+Variablen erhalten statt der Variablenprofile eine Darstellung (_Wertanzeige_; Signalton, Signallicht und Live-Tracking als bedienbarer _Schalter_, Aktivität und Schlafzeiten als Dauer in min bzw. ab einer Stunde in h), ebenso die Variablen mit Standardprofilen (`~UnixTimestamp` als _Datum/Uhrzeit_). Ist der Tracker nicht betriebsbereit, sind Signalton, Signallicht und Live-Tracking nicht bedienbar und werden als _Wertanzeige_ gezeigt.
+Bei Darstellungen legt das Modul keine Variablenprofile an; vorhandene bleiben erhalten und lassen sich im Experten-Bereich mit „Nicht mehr benutzte Variablenprofile löschen“ entfernen (nur Profile, die keine Variable mehr verwendet; Verwendung z. B. in Skripten wird nicht geprüft).
+Voreinstellung: bei einer neu angelegten Instanz Darstellungen, bei bestehenden Instanzen weiterhin Variablenprofile. Eine eigene Darstellung bzw. ein eigenes Profil an einer Variable hat Vorrang.
 
 in _Position_ wird die akuelle Positon gespeichert; es werden Longitude und Latitude sowie Altitude als json-encodeded String abgelegt. Wenn die Variable protokolliert wird, können damit längerfristig die Weg des Trackers dargestellt werden.
 Beispiel-Script siehe [docs/Position2GoogelMaps.php](docs/Position2GoogelMaps.php).
@@ -145,15 +163,17 @@ Mit _Track-Historie_ werden zusätzlich die vom Tracker aufgezeichneten Position
 | Bezeichnung               | Beschreibung |
 | :------------------------ | :----------- |
 | Aktualisiere Daten        | führt eine sofortige Aktualisierung durch |
+| Experten-Bereich          | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
 
 ### Variablenprofile
 
-Es werden folgende Variablenprofile angelegt:
+Es werden folgende Variablenprofile angelegt (nur ohne Darstellungen, s. _[1]_ bei TractiveGpsDevice):
 * Boolean<br>
 TractiveGps.Switch
 
 * Integer<br>
-TractiveGps.BatteryLevel
+TractiveGps.BatteryLevel,
+TractiveGps.Minutes
 
 * Float<br>
 TractiveGps.Altitude,
