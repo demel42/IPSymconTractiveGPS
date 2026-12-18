@@ -1,6 +1,6 @@
 # Versions-Historie
 
-- 1.22 @ 17.12.2026 08:57
+- 1.22 @ 18.12.2026 15:00
   - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
   - Neu: bei Darstellungen Signalton, Signallicht und Live-Tracking als Schalter, Aktivität und Schlafzeiten als Dauer (min bzw. h)
   - Änderung: Konfigurationsformular: Panel „Protokollierung und Debug“ (Meldung bei inaktivem Gateway, API-Aufruf-Statistik, Geheimnisse im Debug), Modul-Informationen und Ressourcenverbrauch im Experten-Bereich, Version in der Kopfzeile
@@ -9,6 +9,7 @@
   - Fix: „Timeout eines Abrufs“ (I/O) wurde nicht verwendet (fest 30 Sekunden)
   - Fix: ohne aktives Gateway wurde die Warnung „Instanz hat keinen aktiven Gateway“ jede Sekunde wiederholt
   - Fix: Dokumentation (fehlendes Variablenprofil, Schaltflächen)
+  - Änderung: Voreinstellung „Darstellungen statt Variablenprofilen“ jetzt über `Migrate()`: bestehende Instanzen behalten beim Update verlässlich die Variablenprofile, neue Instanzen erhalten Darstellungen
   - update submodule CommonStubs
     - Darstellungen statt Variablenprofilen
     - Formular: Panel „Protokollierung und Debug“, Modul-Informationen als Dialog und auch im Debug
@@ -17,6 +18,9 @@
     - Prüfung von Werten gegen die Profil-Definition auch ohne angelegtes Variablenprofil
     - Darstellungen: DurationPresentation() – Dauer mit Abstufung der Zeiteinheit
     - ApiCallCollect(): wechselnde Zahlen im Fehlertext von curl vereinheitlicht
+    - Darstellungen: bei Einheit dBm keine rote Schrift für negative Werte
+    - Darstellungen: Hilfsfunktion für eine Datenrate mit Abstufung der Einheit
+    - bestehende Instanzen behalten beim Update die Variablenprofile (über `Migrate()`)
 
 - 1.21 @ 07.12.2026 12:39
   - Änderung: Passwort und Access-Token werden im Debug maskiert; im Panel „Information“ (TractiveGpsIO) lassen sie sich für eine begrenzte Zeit einblenden
