@@ -296,8 +296,43 @@ class TractiveGpsIO extends IPSModule
         return $ret;
     }
 
+    // nach HTTP 429 (too many requests) bis zum Ablauf der Sperre keine Anfragen schicken
+    private function IsRateLimited()
+    {
+        $until = (int) $this->GetBuffer('RateLimitedUntil');
+        if ($until > time()) {
+            $this->SendDebug(__FUNCTION__, 'rate limited until ' . date('d.m.y H:i:s', $until) . ' => skip', 0);
+            return true;
+        }
+        return false;
+    }
+
+    private function SetRateLimit($retry_after)
+    {
+        // Retry-After: Sekunden oder HTTP-Datum; ohne Angabe 5 Minuten, höchstens 1 Stunde
+        $sec = 0;
+        if (is_numeric($retry_after)) {
+            $sec = (int) $retry_after;
+        } elseif ($retry_after != '') {
+            $tstamp = strtotime($retry_after);
+            if ($tstamp !== false) {
+                $sec = $tstamp - time();
+            }
+        }
+        if ($sec <= 0) {
+            $sec = 300;
+        }
+        $sec = min($sec, 3600);
+        $this->SetBuffer('RateLimitedUntil', (string) (time() + $sec));
+        return $sec;
+    }
+
     private function GetAccessToken()
     {
+        if ($this->IsRateLimited()) {
+            return false;
+        }
+
         $user = $this->ReadPropertyString('user');
         $password = $this->ReadPropertyString('password');
 
@@ -403,6 +438,16 @@ class TractiveGpsIO extends IPSModule
         curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_TIMEOUT, $curl_exec_timeout);
+        $retry_after = '';
+        curl_setopt($ch, CURLOPT_HEADERFUNCTION, function ($ch, $line) use (&$retry_after)
+        {
+            if (preg_match('/^HTTP\//i', $line) === 1) {
+                $retry_after = '';
+            } elseif (preg_match('/^Retry-After:\s*(.*)$/i', trim($line), $r) === 1) {
+                $retry_after = trim($r[1]);
+            }
+            return strlen($line);
+        });
 
         $attempt = 1;
         do {
@@ -441,6 +486,10 @@ class TractiveGpsIO extends IPSModule
             $jdata = json_decode($cdata, true);
             $statuscode = self::$IS_UNAUTHORIZED;
             $err = 'got http-code ' . $httpcode . ' (unauthorized)';
+        } elseif ($httpcode == 429) {
+            $sec = $this->SetRateLimit($retry_after);
+            $statuscode = self::$IS_HTTPERROR;
+            $err = 'got http-code ' . $httpcode . ' (' . $this->HttpCode2Text($httpcode) . '), pause until ' . date('d.m.y H:i:s', time() + $sec);
         } elseif ($httpcode >= 500 && $httpcode <= 599) {
             $statuscode = self::$IS_SERVERERROR;
             $err = 'got http-code ' . $httpcode . ' (server error)';
@@ -608,29 +657,64 @@ class TractiveGpsIO extends IPSModule
         if ($r == false) {
             return false;
         }
-        $trackers = json_decode($data, true);
+        $trackers = @json_decode($data, true);
+        if (is_array($trackers) == false) {
+            $this->SendDebug(__FUNCTION__, 'malformed tracker list', 0);
+            return false;
+        }
         $r = $this->GetPets($data);
         if ($r == false) {
             return false;
         }
-        $pets = json_decode($data, true);
+        $pets = @json_decode($data, true);
+        if (is_array($pets) == false) {
+            $this->SendDebug(__FUNCTION__, 'malformed pet list', 0);
+            return false;
+        }
 
         $elems = [];
-        foreach ($trackers as $tracker) {
-            $tracker_id = $tracker['_id'];
-            foreach ($pets as $pet) {
-                $pet_id = $pet['_id'];
-                $r = $this->GetPetData($pet_id, $data);
-                if ($r == false) {
-                    return false;
+        if ($trackers != [] && $pets != []) {
+            // Details aller Tiere und Tracker in einem Abruf
+            $postdata = [];
+            foreach (array_merge($pets, $trackers) as $obj) {
+                $postdata[] = [
+                    '_type' => $obj['_type'] ?? '',
+                    '_id'   => $obj['_id'] ?? '',
+                ];
+            }
+            $r = $this->GetDataBulk($postdata, $data);
+            if ($r == false) {
+                return false;
+            }
+            $objs = @json_decode($data, true);
+            if (is_array($objs) == false) {
+                $this->SendDebug(__FUNCTION__, 'malformed bulk data', 0);
+                return false;
+            }
+
+            $pet_map = [];
+            $tracker_map = [];
+            foreach ($objs as $obj) {
+                $_id = $obj['_id'] ?? '';
+                switch ($obj['_type'] ?? '') {
+                    case 'tracker':
+                        $tracker_map[$_id] = $obj;
+                        break;
+                    default:
+                        $pet_map[$_id] = $obj;
+                        break;
                 }
-                $_pet = json_decode($data, true);
-                if ($_pet['device_id'] == $tracker_id) {
-                    $r = $this->GetTrackerData($tracker_id, $data);
-                    if ($r == false) {
-                        return false;
+            }
+
+            foreach ($trackers as $tracker) {
+                $tracker_id = $tracker['_id'] ?? '';
+                foreach ($pets as $pet) {
+                    $pet_id = $pet['_id'] ?? '';
+                    $_pet = $pet_map[$pet_id] ?? [];
+                    if (($_pet['device_id'] ?? '') != $tracker_id) {
+                        continue;
                     }
-                    $_tracker = json_decode($data, true);
+                    $_tracker = $tracker_map[$tracker_id] ?? [];
                     $elem = [];
                     $elem['tracker_id'] = $tracker_id;
                     $elem['model_number'] = $this->GetArrayElem($_tracker, 'model_number', '');
@@ -683,6 +767,11 @@ class TractiveGpsIO extends IPSModule
         if ($this->GetStatus() == IS_INACTIVE) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
             $this->PopupMessage($this->GetStatusText());
+            return;
+        }
+
+        if ($this->IsRateLimited()) {
+            $this->PopupMessage($this->Translate('Too many requests, please try again later'));
             return;
         }
 

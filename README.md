@@ -101,6 +101,8 @@ ruft die Daten des Tractive-Ortungsgeräte ab. Wird automatisch zyklisch durch d
 _[1]_: als Kommunikationsfehler werden die Abrufe definiert, bei der es keine qualifizierte Reaktion der Gegenseite gibt (also einen HTTP-Code).<br>
 Achtung: die maximale Wartezeit in Sekunden berechnet sich wie folgt: ((*Timeout* + *Verzögerung*) * *Anzahl*) + 1 => solange ist der Thread der Instanz maximal blockiert!
 
+Meldet Tractive _zu viele Anfragen_ (HTTP 429), schickt die I/O-Instanz bis zum Ablauf der von Tractive genannten Wartezeit (ohne Angabe 5 Minuten, höchstens 1 Stunde) keine Anfragen mehr; die Abrufe der Geräte-Instanzen fallen in dieser Zeit aus.
+
 #### Schaltflächen
 
 | Bezeichnung    | Beschreibung |

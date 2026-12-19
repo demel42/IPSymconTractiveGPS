@@ -1,5 +1,11 @@
 # Versions-Historie
 
+- 1.23 @ 19.12.2026 08:50
+  - Änderung: Konfigurator ruft Tiere und Tracker in einem Abruf ab statt einzeln je Kombination (weniger Anfragen an Tractive)
+  - Änderung: bei „too many requests“ (HTTP 429) pausiert das I/O die Anfragen (gemäß `Retry-After`, sonst 5 Minuten)
+  - update submodule CommonStubs
+    - Darstellungen: Vorgabe nur noch über `Migrate()`
+
 - 1.22 @ 18.12.2026 15:00
   - Neu: optional Darstellungen statt Variablenprofilen (ab Symcon 9.0; Voreinstellung bei neuen Instanzen); bei Darstellungen werden keine Variablenprofile mehr angelegt, nicht mehr benutzte lassen sich im Experten-Bereich löschen
   - Neu: bei Darstellungen Signalton, Signallicht und Live-Tracking als Schalter, Aktivität und Schlafzeiten als Dauer (min bzw. h)

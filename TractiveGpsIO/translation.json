@@ -32,6 +32,7 @@
 			"Clear token": "Token löschen",
 
 			"__function__": "TestAccess",
+			"Too many requests, please try again later": "Zu viele Anfragen, bitte später erneut versuchen",
 			"invalid account-data": "Ungültige Zugangsdaten",
 			"valid account-data": "Gültige Zugangsdaten",
 			"registered tracker found": "registrierte Tracker gefunden",
