@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class TractiveGpsDevice extends IPSModule
+class TractiveGpsDevice extends IPSModuleStrict
 {
     use TractiveGps\StubsCommonLib;
     use TractiveGpsLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class TractiveGpsDevice extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -45,7 +45,7 @@ class TractiveGpsDevice extends IPSModule
         $this->RegisterPropertyBoolean('with_bark', false);
         $this->RegisterPropertyBoolean('with_scratch', false);
 
-        $this->RegisterPropertyInteger('update_interval', '5');
+        $this->RegisterPropertyInteger('update_interval', 5);
 
         $this->RegisterPresentationProperty();
 
@@ -55,12 +55,15 @@ class TractiveGpsDevice extends IPSModule
 
         $this->RegisterTimer('UpdateData', 0, 'IPS_RequestAction(' . $this->InstanceID . ', "UpdateData", "");');
 
-        $this->ConnectParent('{0661D1B3-4375-1B37-7D59-1592111C8F8D}');
-
         $this->RegisterMessage(0, IPS_KERNELMESSAGE);
     }
 
-    private function CheckModuleConfiguration()
+    public function GetCompatibleParents(): string
+    {
+        return '{"type": "connect", "moduleIDs": ["{0661D1B3-4375-1B37-7D59-1592111C8F8D}"]}';
+    }
+
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -79,7 +82,7 @@ class TractiveGpsDevice extends IPSModule
         return $r;
     }
 
-    public function Migrate($JSONData)
+    public function Migrate(string $JSONData): string
     {
         parent::Migrate($JSONData);
 
@@ -91,7 +94,7 @@ class TractiveGpsDevice extends IPSModule
         return $changed ? $this->MigrateEncode($data) : '';
     }
 
-    public function MessageSink($tstamp, $senderID, $message, $data)
+    public function MessageSink(int $tstamp, int $senderID, int $message, array $data): void
     {
         parent::MessageSink($tstamp, $senderID, $message, $data);
 
@@ -103,7 +106,7 @@ class TractiveGpsDevice extends IPSModule
         }
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -364,7 +367,7 @@ class TractiveGpsDevice extends IPSModule
         return $formActions;
     }
 
-    private function SetUpdateInterval($sec = null)
+    private function SetUpdateInterval($sec = null): void
     {
         if ($sec == null) {
             $sec = $this->CalcNextInterval();
@@ -377,10 +380,10 @@ class TractiveGpsDevice extends IPSModule
         $this->MaintainTimer('UpdateData', $msec);
     }
 
-    private function UpdateData()
+    private function UpdateData(): void
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
-            if ($this->GetStatus() == self::$IS_NOLOGIN) {
+            if ($this->GetStatus() == self::$IS_UNAUTHORIZED) {
                 $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => pause', 0);
                 $this->SetUpdateInterval(0);
             } else {
@@ -410,7 +413,7 @@ class TractiveGpsDevice extends IPSModule
             'pet_id'     => $pet_id,
         ];
         $this->SendDebug(__FUNCTION__, 'sendData=' . print_r($sendData, true), 0);
-        $receiveData = $this->SendDataToParent(json_encode($sendData));
+        $receiveData = $this->CommonSendDataToParent($sendData);
         $this->SendDebug(__FUNCTION__, 'receiveData=' . print_r($receiveData, true), 0);
         $this->decodeDeviceData($receiveData);
 
@@ -433,7 +436,7 @@ class TractiveGpsDevice extends IPSModule
                 'pet_id'     => $pet_id,
             ];
             $this->SendDebug(__FUNCTION__, 'sendData=' . print_r($sendData, true), 0);
-            $receiveData = $this->SendDataToParent(json_encode($sendData));
+            $receiveData = $this->CommonSendDataToParent($sendData);
             $this->SendDebug(__FUNCTION__, 'receiveData=' . print_r($receiveData, true), 0);
             $this->decodePetHealth($receiveData);
         }
@@ -442,7 +445,7 @@ class TractiveGpsDevice extends IPSModule
         $this->MaintainStatus(IS_ACTIVE);
     }
 
-    private function decodeDeviceData($data)
+    private function decodeDeviceData($data): void
     {
         if ($data == false) {
             $this->SendDebug(__FUNCTION__, 'no data', 0);
@@ -560,7 +563,7 @@ class TractiveGpsDevice extends IPSModule
         $this->AdjustActions($operational);
     }
 
-    private function decodePetHealth($data)
+    private function decodePetHealth($data): void
     {
         if ($data == false) {
             $this->SendDebug(__FUNCTION__, 'no data', 0);
@@ -640,7 +643,7 @@ class TractiveGpsDevice extends IPSModule
         }
     }
 
-    private function UpdateTrackHistory()
+    private function UpdateTrackHistory(): void
     {
         $varID = @$this->GetIDForIdent('Position');
         if ($varID == false) {
@@ -681,7 +684,7 @@ class TractiveGpsDevice extends IPSModule
             'time_to'    => $now,
         ];
         $this->SendDebug(__FUNCTION__, 'sendData=' . print_r($sendData, true), 0);
-        $receiveData = $this->SendDataToParent(json_encode($sendData));
+        $receiveData = $this->CommonSendDataToParent($sendData);
         $this->SendDebug(__FUNCTION__, 'receiveData=' . print_r($receiveData, true), 0);
         if ($receiveData == false) {
             return;
@@ -774,7 +777,7 @@ class TractiveGpsDevice extends IPSModule
         $this->WriteAttributeInteger('TrackHistoryLast', $maxTs);
     }
 
-    private function AdjustActions($mode)
+    private function AdjustActions($mode): void
     {
         $chg = false;
 
@@ -787,7 +790,7 @@ class TractiveGpsDevice extends IPSModule
         }
     }
 
-    private function SendTrackerCommand($func, $payload)
+    private function SendTrackerCommand($func, $payload): false|string
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -812,7 +815,7 @@ class TractiveGpsDevice extends IPSModule
             'payload'    => $payload
         ];
         $this->SendDebug(__FUNCTION__, 'sendData=' . print_r($sendData, true), 0);
-        $receiveData = $this->SendDataToParent(json_encode($sendData));
+        $receiveData = $this->CommonSendDataToParent($sendData);
         $this->SendDebug(__FUNCTION__, 'receiveData=' . print_r($receiveData, true), 0);
         return $receiveData;
     }
@@ -897,7 +900,7 @@ class TractiveGpsDevice extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;
@@ -947,7 +950,7 @@ class TractiveGpsDevice extends IPSModule
         }
     }
 
-    private function SaveUpdateInterval($ident, $interval, $duration)
+    private function SaveUpdateInterval($ident, $interval, $duration): void
     {
         $this->SendDebug(__FUNCTION__, 'ident=' . $ident . ', interval=' . $interval . ', duration=' . $duration, 0);
         $sdata = $this->GetBuffer('UpdateInterval');
@@ -988,7 +991,7 @@ class TractiveGpsDevice extends IPSModule
         return $interval;
     }
 
-    private function ClearUpdateInterval($ident)
+    private function ClearUpdateInterval($ident): void
     {
         $this->SendDebug(__FUNCTION__, 'ident=' . $ident, 0);
         $sdata = $this->GetBuffer('UpdateInterval');

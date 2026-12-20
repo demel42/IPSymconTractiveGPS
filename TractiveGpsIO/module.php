@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class TractiveGpsIO extends IPSModule
+class TractiveGpsIO extends IPSModuleStrict
 {
     use TractiveGps\StubsCommonLib;
     use TractiveGpsLocalLib;
@@ -29,7 +29,7 @@ class TractiveGpsIO extends IPSModule
         return $semaphoreTM;
     }
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -42,7 +42,7 @@ class TractiveGpsIO extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -61,7 +61,7 @@ class TractiveGpsIO extends IPSModule
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
     }
 
-    private function CheckModuleConfiguration()
+    private function CheckModuleConfiguration(): array
     {
         $r = [];
 
@@ -80,7 +80,7 @@ class TractiveGpsIO extends IPSModule
         return $r;
     }
 
-    public function ApplyChanges()
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -225,14 +225,19 @@ class TractiveGpsIO extends IPSModule
         return $formActions;
     }
 
-    public function ForwardData($data)
+    public function ForwardData(string $data): string
+    {
+        return $this->DataFlowEncodeResult($this->ProcessForwardData($data));
+    }
+
+    private function ProcessForwardData(string $data): string
     {
         if ($this->CheckStatus() == self::$STATUS_INVALID) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
-            return;
+            return '';
         }
 
-        $jdata = json_decode($data, true);
+        $jdata = $this->DataFlowDecode($data);
         $this->SendDebug(__FUNCTION__, 'data=' . print_r($jdata, true), 0);
 
         $callerID = $jdata['CallerID'];
@@ -297,7 +302,7 @@ class TractiveGpsIO extends IPSModule
     }
 
     // nach HTTP 429 (too many requests) bis zum Ablauf der Sperre keine Anfragen schicken
-    private function IsRateLimited()
+    private function IsRateLimited(): bool
     {
         $until = (int) $this->GetBuffer('RateLimitedUntil');
         if ($until > time()) {
@@ -327,7 +332,7 @@ class TractiveGpsIO extends IPSModule
         return $sec;
     }
 
-    private function GetAccessToken()
+    private function GetAccessToken(): false|string
     {
         if ($this->IsRateLimited()) {
             return false;
@@ -651,7 +656,7 @@ class TractiveGpsIO extends IPSModule
         return $this->GetData4User('/trackers', $data);
     }
 
-    private function GetIndex(&$data)
+    private function GetIndex(&$data): bool
     {
         $r = $this->GetTrackers($data);
         if ($r == false) {
@@ -762,7 +767,7 @@ class TractiveGpsIO extends IPSModule
         return $statuscode ? false : true;
     }
 
-    private function TestAccess()
+    private function TestAccess(): void
     {
         if ($this->GetStatus() == IS_INACTIVE) {
             $this->SendDebug(__FUNCTION__, $this->GetStatusText() . ' => skip', 0);
@@ -822,7 +827,7 @@ class TractiveGpsIO extends IPSModule
         return $r;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->LocalRequestAction($ident, $value)) {
             return;

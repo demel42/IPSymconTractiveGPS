@@ -5,12 +5,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../libs/common.php';
 require_once __DIR__ . '/../libs/local.php';
 
-class TractiveGpsConfig extends IPSModule
+class TractiveGpsConfig extends IPSModuleStrict
 {
     use TractiveGps\StubsCommonLib;
     use TractiveGpsLocalLib;
 
-    public function __construct(string $InstanceID)
+    public function __construct(int $InstanceID)
     {
         parent::__construct($InstanceID);
 
@@ -22,7 +22,7 @@ class TractiveGpsConfig extends IPSModule
         $this->CommonDestruct();
     }
 
-    public function Create()
+    public function Create(): void
     {
         parent::Create();
 
@@ -32,11 +32,14 @@ class TractiveGpsConfig extends IPSModule
 
         $this->RegisterAttributeString('UpdateInfo', json_encode([]));
         $this->RegisterAttributeString('ModuleStats', json_encode([]));
-
-        $this->ConnectParent('{0661D1B3-4375-1B37-7D59-1592111C8F8D}');
     }
 
-    public function ApplyChanges()
+    public function GetCompatibleParents(): string
+    {
+        return '{"type": "connect", "moduleIDs": ["{0661D1B3-4375-1B37-7D59-1592111C8F8D}"]}';
+    }
+
+    public function ApplyChanges(): void
     {
         parent::ApplyChanges();
 
@@ -64,7 +67,7 @@ class TractiveGpsConfig extends IPSModule
         $this->MaintainStatus(IS_ACTIVE);
     }
 
-    private function getConfiguratorValues()
+    private function getConfiguratorValues(): array
     {
         $entries = [];
 
@@ -91,7 +94,7 @@ class TractiveGpsConfig extends IPSModule
             'Function'   => 'GetIndex'
         ];
 
-        $ret = $this->SendDataToParent(json_encode($data));
+        $ret = $this->CommonSendDataToParent($data);
         $devices = json_decode($ret, true);
         $this->SendDebug(__FUNCTION__, 'devices=' . print_r($devices, true), 0);
 
@@ -250,7 +253,7 @@ class TractiveGpsConfig extends IPSModule
         return $formActions;
     }
 
-    public function RequestAction($ident, $value)
+    public function RequestAction(string $ident, mixed $value): void
     {
         if ($this->CommonRequestAction($ident, $value)) {
             return;

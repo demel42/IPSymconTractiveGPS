@@ -50,7 +50,7 @@ trait TractiveGpsLocalLib
     }
 
     // Definition der Variablenprofile des Moduls (auch Grundlage der Darstellungen)
-    private function ModuleVarProfile(string $ident)
+    private function ModuleVarProfile(string $ident): false|array
     {
         switch ($ident) {
             case 'TractiveGps.Switch':
@@ -160,7 +160,7 @@ trait TractiveGpsLocalLib
         return $def;
     }
 
-    private function ModuleVarProfileNames()
+    private function ModuleVarProfileNames(): array
     {
         return [
             'TractiveGps.Switch',
@@ -174,7 +174,7 @@ trait TractiveGpsLocalLib
         ];
     }
 
-    private function InstallVarProfiles(bool $reInstall = false)
+    private function InstallVarProfiles(bool $reInstall = false): void
     {
         if ($reInstall) {
             $this->SendDebug(__FUNCTION__, 'reInstall=' . $this->bool2str($reInstall), 0);

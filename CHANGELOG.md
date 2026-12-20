@@ -1,5 +1,16 @@
 # Versions-Historie
 
+- 2.0 @ 20.12.2026 11:26
+  - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
+    - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
+    - die übergeordnete Instanz wird beim Anlegen über die Konsole vorgeschlagen
+  - Fix: Abbruch der Aktualisierung bei ungültigem Status der Geräte-Instanz
+  - Änderung: Mindestversion Symcon 8.2
+  - interne Änderungen
+  - update submodule CommonStubs
+    - Unterstützung von `IPSModuleStrict`
+    - Hilfsfunktionen für den Datenfluss (HEX-Kodierung bei `IPSModuleStrict`)
+
 - 1.23 @ 19.12.2026 08:50
   - Änderung: Konfigurator ruft Tiere und Tracker in einem Abruf ab statt einzeln je Kombination (weniger Anfragen an Tractive)
   - Änderung: bei „too many requests“ (HTTP 429) pausiert das I/O die Anfragen (gemäß `Retry-After`, sonst 5 Minuten)
