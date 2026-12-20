@@ -1,6 +1,6 @@
 # Versions-Historie
 
-- 2.0 @ 20.12.2026 11:26
+- 2.0 @ 20.12.2026 13:16
   - Änderung: Umstellung auf die Basisklasse `IPSModuleStrict`
     - die Statusvariablen sind schreibgeschützt, `SetValue()` aus eigenen Skripten ist nicht mehr möglich
     - die übergeordnete Instanz wird beim Anlegen über die Konsole vorgeschlagen
@@ -10,6 +10,7 @@
   - update submodule CommonStubs
     - Unterstützung von `IPSModuleStrict`
     - Hilfsfunktionen für den Datenfluss (HEX-Kodierung bei `IPSModuleStrict`)
+    - Fix: Datenfluss mit sehr großen Datenpaketen; Abbruch beim Empfang ungültiger Daten
 
 - 1.23 @ 19.12.2026 08:50
   - Änderung: Konfigurator ruft Tiere und Tracker in einem Abruf ab statt einzeln je Kombination (weniger Anfragen an Tractive)
