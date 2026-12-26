@@ -141,11 +141,7 @@ class TractiveGpsIO extends IPSModuleStrict
                     'name'    => 'user',
                     'caption' => 'Username'
                 ],
-                [
-                    'type'    => 'PasswordTextBox',
-                    'name'    => 'password',
-                    'caption' => 'Password'
-                ]
+                $this->GetSecretFormItem('password', 'Password'),
             ],
         ];
 
@@ -216,7 +212,6 @@ class TractiveGpsIO extends IPSModuleStrict
                     'caption' => 'Clear token',
                     'onClick' => 'IPS_RequestAction(' . $this->InstanceID . ', "ClearToken", "");',
                 ],
-                $this->GetInformationFormItem(),
             ],
         ];
 
@@ -302,7 +297,7 @@ class TractiveGpsIO extends IPSModuleStrict
         }
 
         $this->SendDebug(__FUNCTION__, 'ret=' . print_r($ret, true), 0);
-        return $ret;
+        return is_string($ret) ? $ret : '';
     }
 
     // nach HTTP 429 (too many requests) bis zum Ablauf der Sperre keine Anfragen schicken
@@ -471,9 +466,6 @@ class TractiveGpsIO extends IPSModuleStrict
 
         $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $redirect_url = curl_getinfo($ch, CURLINFO_REDIRECT_URL);
-        if (IPS_GetKernelVersion() < 8.5) {
-            curl_close($ch);
-        }
 
         $duration = round(microtime(true) - $time_start, 2);
         $this->SendDebug(__FUNCTION__, ' => errno=' . $cerrno . ', httpcode=' . $httpcode . ', duration=' . $duration . 's, attempts=' . $attempt, 0);

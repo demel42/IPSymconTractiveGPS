@@ -91,7 +91,7 @@ ruft die Daten des Tractive-Ortungsgeräte ab. Wird automatisch zyklisch durch d
 
 | Eigenschaft                    | Typ     | Standardwert | Beschreibung |
 | :----------------------------- | :------ | :----------- | :----------- |
-| Zugangsdaten                   | string  |              | Benutzername und Passwort von https://my.tractive.com |
+| Zugangsdaten                   | string  |              | Benutzername und Passwort von https://my.tractive.com; Passwort verdeckt, mit _einblenden_ lesbar |
 |                                |         |              | |
 |                                |         |              | Behandlung von Kommunikationsfehlern _[1]_ |
 | Timeout eines Abrufs           | integer | 15           | - Timeout eines HTTP-Aufrufs in Sekunden |
@@ -110,7 +110,8 @@ Meldet Tractive _zu viele Anfragen_ (HTTP 429), schickt die I/O-Instanz bis zum 
 | Bezeichnung    | Beschreibung |
 | :------------- | :----------- |
 | Zugang prüfen  | Prüfung der Zugangsdaten |
-| Experten-Bereich | Token löschen, Modul-Informationen, Ressourcenverbrauch |
+| Experten-Bereich | Token löschen |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_ |
 
 Im Panel _Protokollierung und Debug_ stehen die Schaltflächen zur API-Aufruf-Statistik (sofern aktiviert) sowie _Geheimnisse im Debug anzeigen_: Passwort und Access-Token erscheinen im Debug normalerweise maskiert (`***`); hiermit für eine wählbare Dauer im Klartext.
 
@@ -129,7 +130,7 @@ _[1]_: nur bis IPS-Version 7 vorhanden, danach ist eine Einstellmöglichkeit Bes
 
 | Bezeichnung      | Beschreibung |
 | :--------------- | :----------- |
-| Experten-Bereich | Modul-Informationen, Ressourcenverbrauch |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_ |
 
 ### TractiveGpsDevice
 
@@ -167,7 +168,8 @@ Mit _Track-Historie_ werden zusätzlich die vom Tracker aufgezeichneten Position
 | Bezeichnung               | Beschreibung |
 | :------------------------ | :----------- |
 | Aktualisiere Daten        | führt eine sofortige Aktualisierung durch |
-| Experten-Bereich          | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen, Modul-Informationen, Ressourcenverbrauch |
+| Experten-Bereich          | Variablenprofile erneut einrichten bzw. nicht mehr benutzte löschen |
+| Modul-Informationen, Ressourcenverbrauch | Panel _Protokollierung und Debug_ |
 
 ### Variablenprofile
 

@@ -3,7 +3,7 @@
 		"de": {
 			"Tractive GPS I/O": "Tractive GPS I/O",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Username must be specified": "Benutzer muss angegeben sein",
 			"Password must be specified": "Passwort muss angegeben sein",
 
@@ -31,7 +31,7 @@
 			"Test access": "Zugang prüfen",
 			"Clear token": "Token löschen",
 
-			"__function__": "TestAccess",
+			"__function: TestAccess__": "",
 			"Too many requests, please try again later": "Zu viele Anfragen, bitte später erneut versuchen",
 			"invalid account-data": "Ungültige Zugangsdaten",
 			"valid account-data": "Gültige Zugangsdaten",

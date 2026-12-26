@@ -195,7 +195,7 @@ class TractiveGpsConfig extends IPSModuleStrict
             'type'     => 'Configurator',
             'name'     => 'trackers',
             'caption'  => 'GPS Trackers',
-            'rowCount' => count($entries),
+            'rowCount' => $this->FormRowCount($entries),
             'add'      => false,
             'delete'   => false,
             'sort'     => [
@@ -223,6 +223,8 @@ class TractiveGpsConfig extends IPSModuleStrict
             'discoveryInterval' => 60 * 60 * 24,
         ];
 
+        $formElements = array_merge($formElements, $this->GetLoggingDebugFormElements());
+
         return $formElements;
     }
 
@@ -238,15 +240,6 @@ class TractiveGpsConfig extends IPSModuleStrict
 
             return $formActions;
         }
-
-        $formActions[] = [
-            'type'      => 'ExpansionPanel',
-            'caption'   => 'Expert area',
-            'expanded'  => false,
-            'items'     => [
-                $this->GetInformationFormItem(),
-            ],
-        ];
 
         $formActions[] = $this->GetReferencesFormAction();
 

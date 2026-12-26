@@ -3,7 +3,7 @@
         "de": {
 			"Tractive GPS Tracker": "Tractive GPS Tracker",
 
-			"__function__": "CheckConfiguration",
+			"__function: CheckConfiguration__": "",
 			"Tracker-ID must be specified": "Tracker-ID muss angegeben sein",
 			"Pet-ID must be specified": "Haustier-ID muss angegeben sein",
 
@@ -51,6 +51,7 @@
 			"Position uncerntainty": "Positions-Ungenauigkeit",
 			"Last update": "Letzte Aktualisierung",
 			"Last change": "Letzte Änderung",
+			"Position": "Position",
 
 			"Activity": "Aktivität",
 			"Daytime sleep": "Tagschlaf",
@@ -63,14 +64,14 @@
 			"Light": "Signallicht",
 			"Live tracking": "Live tracking",
 
-			"__variable__": "State",
+			"__variable: State__": "",
 			"NOT_REPORTING": "nicht verbunden",
 			"OPERATIONAL": "in Betrieb",
 
-			"__variable__": "TemperatureState",
+			"__variable: TemperatureState__": "",
 			"NORMAL": "normal",
 
-			"__variable__": "SensorUsed",
+			"__variable: SensorUsed__": "",
 			"GPS": "GPS",
 			"KNOWN_WIFI": "bekanntes Netzwerk",
 
